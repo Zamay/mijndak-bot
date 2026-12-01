@@ -5,7 +5,10 @@ on:
     # Run every 2 hours
     - cron: '0 */2 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub UI
-
+  
+permissions:
+  contents: write
+  
 jobs:
   scrape:
     runs-on: ubuntu-latest
@@ -40,3 +43,18 @@ jobs:
           MIJNDAK_USERNAME: ${{ secrets.MIJNDAK_USERNAME }}
           MIJNDAK_PASSWORD: ${{ secrets.MIJNDAK_PASSWORD }}
         run: npx tsx index.ts
+
+      - name: Monthly keepalive commit
+        if: always()
+        run: |
+          LAST_COMMIT_DATE=$(git log -1 --format=%ct)
+          CURRENT_DATE=$(date +%s)
+          DIFF_DAYS=$(( (CURRENT_DATE - LAST_COMMIT_DATE) / 86400 ))
+          echo "Days since last commit: $DIFF_DAYS"
+
+          if [ "$DIFF_DAYS" -ge 30 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "chore: monthly keepalive [skip ci]"
+            git push origin HEAD:main
+          fi
