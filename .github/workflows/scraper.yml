@@ -1,9 +1,9 @@
 name: MijnDak Bot Scraper
 
 on:
-  schedule:
+  # schedule:
     # Run every 2 hours
-    - cron: '0 */2 * * *'
+    # - cron: '0 */2 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub UI
   
 permissions:
